@@ -391,6 +391,36 @@ for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
 document.getElementById('start').addEventListener('click',start);
 function loop(ts){const dt=Math.min(.033,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
 reset();requestAnimationFrame(loop);
+// ===== 전체 화면 버튼 =====
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`
+  #full{position:fixed;top:6px;right:6px;width:44px;height:44px;font-size:22px;z-index:10;background:#2a3158;color:#fdf6e3}
+  body.full{gap:0;padding:0}
+  body.full #stage{width:min(100vw,calc(100vh*16/9));border-radius:0}
+  body.full #info{display:none}
+  body.full #pad{position:fixed;left:0;right:0;bottom:8px;width:auto;padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));align-items:flex-end;pointer-events:none}
+  body.full #pad div{flex-direction:column}
+  body.full #pad button{width:56px;height:56px;opacity:.65;pointer-events:auto}`;
+  document.head.appendChild(css);
+  const btn=document.createElement('button');
+  btn.id='full';btn.textContent='⛶';btn.setAttribute('aria-label','전체 화면');
+  document.body.appendChild(btn);
+  const root=document.documentElement;
+  btn.addEventListener('click',async()=>{
+    btn.blur();
+    const on=document.fullscreenElement||document.webkitFullscreenElement;
+    try{
+      if(on){await (document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+      await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    }catch(e){alert('이 브라우저나 화면에서는 전체 화면을 쓸 수 없어요.');return}
+    try{await screen.orientation.lock('landscape')}catch(e){}
+  });
+  const change=()=>document.body.classList.toggle('full',!!(document.fullscreenElement||document.webkitFullscreenElement));
+  document.addEventListener('fullscreenchange',change);
+  document.addEventListener('webkitfullscreenchange',change);
+})();
+ 
 </script>
 </body>
 </html>
